@@ -66,7 +66,7 @@ sistema-locacao-veiculos-mongodb/
 ├── .gitignore      -> Arquivos ignorados pelo Git
 ├── LICENSE         -> Licença do projeto
 ├── PROMPTS.md      -> Registro do uso de ferramentas de IA
-└── README.md       -> Documentação do projeto
+└── README.MD       -> Documentação do projeto
 ```
 
 ## ⚙ Funcionalidades
@@ -135,104 +135,104 @@ Exemplo de documento da coleção `aluguel`:
 - **Índices de relacionamento:** `id_categoria` em `veiculo`, os quatro `id_*` de relacionamento em `aluguel` e `id_aluguel` em `pagamento`, para acelerar os `$lookup`.
 
 ## ▶ Configuração do ambiente e migração dos dados
-
+ 
 O projeto utiliza PostgreSQL como banco de dados de origem e MongoDB como banco de destino. A migração dos dados é realizada pelo script `src/createCollectionsAndData.py`.
-
+ 
 ### Pré-requisitos
-
+ 
 - Ubuntu Linux (servidor disponibilizado pelo professor)
 - Python 3.10 ou superior
 - Docker e Docker Compose (serviços `postgres` e `mongo`)
 - Git
 
 ### 1. Clonar o repositório
-
+ 
 ```bash
 git clone https://github.com/natyylimaf/sistema-locacao-veiculos-mongodb.git
 cd sistema-locacao-veiculos-mongodb
 ```
-
+ 
 ### 2. Iniciar os serviços do banco de dados
-
+ 
 No servidor Ubuntu disponibilizado pelo professor, os serviços são executados por meio do Docker Compose.
-
+ 
 ```bash
 cd ~/database_services
 docker compose up -d postgres mongo
 ```
-
+ 
 ### 3. Criar e ativar o ambiente virtual
-
+ 
 Volte para a pasta do projeto:
-
+ 
 ```bash
 cd ~/sistema-locacao-veiculos-mongodb
-
+ 
 python3 -m venv venv
 source venv/bin/activate
 ```
-
+ 
 Caso o suporte a ambientes virtuais ainda não esteja instalado:
-
+ 
 ```bash
 sudo apt update
 sudo apt install python3-venv
 ```
-
+ 
 ### 4. Instalar as dependências
-
+ 
 Na raiz do projeto, execute:
-
+ 
 ```bash
 pip install -r src/requirements.txt
 ```
-
+ 
 ### 5. Configurar a conexão com o MongoDB
-
+ 
 Configure as variáveis de ambiente para conectar ao MongoDB disponibilizado pelo servidor:
-
+ 
 ```bash
 export MONGO_URI="mongodb://USUARIO:SENHA@localhost:27017/?authSource=admin"
 export MONGO_DATABASE="LocacaoVeiculos"
 ```
-
+ 
 Substitua `USUARIO` e `SENHA` pelas credenciais configuradas no serviço MongoDB.
-
+ 
 | Variável | Descrição |
 |---|---|
 | `MONGO_URI` | String de conexão com o MongoDB |
 | `MONGO_DATABASE` | Nome do banco de dados. Padrão: `LocacaoVeiculos` |
-
+ 
 ### 6. Configurar a conexão com o PostgreSQL
-
+ 
 Acesse a pasta `src`:
-
+ 
 ```bash
 cd src
 ```
-
+ 
 Configure o arquivo de autenticação:
-
+ 
 ```bash
 nano conexion/passphrase/authentication.postgres
 ```
-
+ 
 Informe as credenciais no formato:
-
+ 
 ```text
 usuario,senha
 ```
-
+ 
 Salve o arquivo utilizando `Ctrl + O`, `Enter` e `Ctrl + X`.
-
+ 
 O banco de dados utilizado no servidor do professor é `postgres`. Configure a variável:
-
+ 
 ```bash
 export PGDATABASE=postgres
 ```
-
+ 
 Também podem ser configuradas as seguintes variáveis de ambiente:
-
+ 
 | Variável | Descrição |
 |---|---|
 | `POSTGRES_USER` | Usuário do PostgreSQL |
@@ -240,17 +240,17 @@ Também podem ser configuradas as seguintes variáveis de ambiente:
 | `POSTGRES_HOST` | Endereço do servidor. Padrão: `localhost` |
 | `POSTGRES_PORT` | Porta de conexão. Padrão: `5432` |
 | `PGDATABASE` | Nome do banco de dados |
-
+ 
 ### 7. Executar a migração
-
+ 
 Ainda dentro da pasta `src`, execute:
-
+ 
 ```bash
 python3 createCollectionsAndData.py
 ```
-
+ 
 O script realiza automaticamente as seguintes operações:
-
+ 
 - Conexão com o PostgreSQL e o MongoDB.
 - Criação das coleções e aplicação dos validadores.
 - Criação e verificação dos índices.
@@ -258,35 +258,16 @@ O script realiza automaticamente as seguintes operações:
 - Inserção ou atualização dos documentos no MongoDB.
 - Contagem dos documentos por coleção.
 
-### 8. Resultado da migração
-
-Na execução realizada no servidor do professor, foram migrados 22 registros, distribuídos entre as sete coleções:
-
-| Coleção | Registros |
-|---|---:|
-| cliente | 3 |
-| locadora | 2 |
-| categoria | 3 |
-| veiculo | 5 |
-| funcionario | 3 |
-| aluguel | 3 |
-| pagamento | 3 |
-| **Total** | **22** |
-
-A execução foi concluída com sucesso, com a criação das sete coleções e a inserção dos registros correspondentes.
-
-**Observação:** as quantidades apresentadas correspondem aos dados disponíveis no PostgreSQL do servidor durante essa execução. Os resultados podem variar conforme a base de dados utilizada.
-
-### 9. Executar o sistema
-
+### 8. Executar o sistema
+ 
 Ainda dentro da pasta `src`, execute:
-
+ 
 ```bash
 python3 principal.py
 ```
-
+ 
 **Obs.:** a aplicação deve ser executada de dentro da pasta `src`, pois os imports dos módulos utilizam essa estrutura.
-
+ 
 > **Importante:** não compartilhe arquivos de autenticação, senhas ou strings de conexão com credenciais no repositório. Utilize variáveis de ambiente e mantenha os arquivos sensíveis protegidos pelo `.gitignore`.
 
 ## 🧭 Menu do sistema
