@@ -2,57 +2,115 @@
 
 Registro dos prompts feitos para a IA durante o desenvolvimento do trabalho.
 
-## 1. Conexão com PostgreSQL
-- **Prompt:** "Adapte o oracle_queries.py para postgres_queries.py."
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Gerou o `postgres_queries.py` com a mesma estrutura do `oracle_queries.py` do professor, trocando `cx_Oracle` por `psycopg2` e lendo a configuração de variáveis de ambiente. Também escreveu os métodos `escape()`, `write_many`, `write_returning`, `fetch_one`, `fetch_all` e `execute`, que não existem no arquivo do professor.
+## 1. Conceitos e configuração do MongoDB
 
-## 2. Leitura das credenciais do PostgreSQL
-- **Prompt:** "Altere o postgres_queries.py para utilizar o arquivo conexion/passphrase/authentication.postgre para ler o usuário e a senha do banco de dados, seguindo o modelo utilizado pelo professor no oracle_queries.py."
-- **IA Utilizada:** ChatGPT (GPT-6)
-- **O que a IA fez:** Modificou o método `__init__` da classe `PostgresQueries` para ler o usuário e a senha do arquivo `authentication.postgre`, mantendo as configurações de host, porta e nome do banco de dados por variáveis de ambiente, com valores padrão. Os demais métodos foram mantidos.
+- **Prompt:**
+  - "Me explica o que são coleções?"
+  - "Como criar coleções?"
+  - "Como jogar esse código para py?"
+  - "Qual melhor Mongo para se usar, Compass ou Atlas?"
+  - "Como conectar os bancos?"
+- **IA Utilizada:** Não informada.
+- **O que a IA fez:** Explicou o conceito de coleções no MongoDB,
+    apresentando sua relação com as tabelas dos bancos de dados
+    relacionais e a forma como os documentos são armazenados no formato
+    BSON. Orientou sobre a criação de coleções pelo MongoDB Compass e
+    pelo código, utilizando o `mongosh`. Também explicou como utilizar o
+    MongoDB com Python por meio da biblioteca `PyMongo`, apresentando
+    exemplos de instalação, conexão com o banco e inserção de
+    documentos. Esclareceu as diferenças entre MongoDB Compass e MongoDB
+    Atlas, destacando que o Compass é uma ferramenta gráfica de
+    gerenciamento e o Atlas é uma plataforma de hospedagem em nuvem. Por
+    fim, explicou como realizar a integração entre PostgreSQL e MongoDB
+    utilizando Python como intermediário para consultar, tratar e
+    transferir os dados.
 
-## 3. Refatoração dos controllers
-- **Prompt:** "Refaça os controllers, pois alguns estão errados (por exemplo, o controller de veículo usa os campos cor e status, que não existem no banco). Faça os controllers com base no nosso banco de dados, nos models e na nossa conexão com o banco (`postgres_queries.py`), seguindo a mesma ideia dos controllers do professor. Cada controller deve: (1) ter um método de verificação de existência do registro (na inserção o registro não pode existir; na atualização e na exclusão ele precisa existir); (2) abrir a conexão antes de executar os scripts SQL; (3) montar a query com os atributos; (4) seguir os exemplos da pasta `src/controller`. Cada query deve ser testada antes, respeitando os tipos de dados."
-- **IA Utilizada:** ChatGPT (GPT-6)
-- **O que a IA fez:** Reescreveu os controllers de cliente, locadora, categoria, veículo, funcionário, aluguel e pagamento com base nas tabelas reais do banco, removendo campos que não existem (cor e status em veículo). Cada controller passou a ter um método `verifica_existencia_*` e os métodos de inserir, atualizar, excluir e consultar, usando a classe `PostgresQueries`.
+## 2. Adaptação dos controllers para MongoDB
 
-## 4. Relatórios do sistema
-- **Prompt:** "Adapte o arquivo relatorio.py para o nosso trabalho, lembrando que estamos usando o banco PostgreSQL"
-- **IA Utilizada:** Gemini
-- **O que a IA fez:** Gerou o `relatorio.py` com a classe `Relatorio`, que lê as consultas dos arquivos `.sql` da pasta `sql/` (clientes, locadoras, veículos, funcionários, categorias, aluguéis, pagamentos e faturamento) e as guarda em atributos no `__init__`. Para cada relatório, criou um método `get_relatorio_*` que abre a conexão com `PostgresQueries`, executa a consulta com `sqlToDataFrame`, imprime o resultado em forma de tabela e aguarda o usuário apertar Enter para voltar ao menu.
+- **Prompt:** "Estou responsável pelos controllers. Me ajuda a resolver esses 7 problemas? Me oriente sobre o que precisa ser feito, por favor."
+- **IA Utilizada:** Gemini.
+- **O que a IA fez:** Analisou os arquivos da pasta `src/controller/`,
+    verificando a migração dos sete controllers (aluguel, categoria,
+    cliente, funcionário, locadora, pagamento e veículo) do PostgreSQL
+    para o MongoDB. Verificou a utilização da classe `MongoQueries`, a
+    conversão dos valores monetários para `Decimal128` e das datas para
+    `datetime` em UTC, garantindo a compatibilidade com os validadores
+    das coleções. Também analisou as regras de integridade referencial,
+    verificando se as exclusões consideravam a existência de documentos
+    relacionados, além das validações de CPF, CNPJ e placa e das
+    verificações de duplicidade. Apontou dois possíveis aprimoramentos:
+    a padronização da listagem de veículos antes das operações de
+    atualização e exclusão e a validação dos dígitos verificadores do
+    CPF durante o cadastro. Por fim, concluiu que os controllers estavam
+    migrados e preparados para integração com o menu principal e os
+    relatórios. Em uma orientação posterior, auxiliou na substituição da
+    versão de `controller_veiculo.py` pela versão atualizada
+    `controller_veiculo_2.py`, para manter o mesmo padrão de exibição
+    dos registros antes das operações de atualização e exclusão.
 
-## 5. Correção dos imports e da validação de CPF
-- **Prompt:** "Me ajuda a rodar esse sistema no meu Windows" e, em seguida, o erro `ModuleNotFoundError: No module named 'src'` / `No module named 'validacao_cpf'` ao rodar `python principal.py`.
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Explicou os passos para rodar o sistema no Windows (instalar Python e PostgreSQL, configurar o `authentication.postgre`, criar o ambiente virtual, rodar `create_tables_and_records.py` e `principal.py`). Diagnosticou que o `import` dos controllers estava errado: como o sistema roda de dentro da pasta `src`, o correto é `from controller.validacao_cpf import ...`, e não `from src.controller...` nem `from validacao_cpf import ...`. Identificou também uma função `_normalizar_cpf` duplicada em `controller_cliente.py` (a antiga, sem `@staticmethod` e sem `import re`) e orientou a removê-la, mantendo a que usa `validacao_cpf.py`. 
+## 3. Adaptação dos controllers de aluguel e pagamento
 
-## 6. Remoção da validação de CPF
-- **Prompt:** "Me ajuda a tirar o CPF válido. Eu quero que deixe o usuário digitar qualquer CPF (seja ele válido ou não)."
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Explicou que a alteração precisava ser feita apenas na função `ler_cpf` do `validacao_cpf.py`, que deixou de repetir a leitura até o CPF ser válido e passou a devolver o que o usuário digitou, apenas normalizado (somente dígitos). Manteve a normalização porque a checagem de CPF duplicado nos controllers compara com `regexp_replace(cpf, '[^0-9]', '', 'g')`. Também sugeriu remover o método `_normalizar_cpf`, que não era mais usado, e simplificar o `import` nos controllers de cliente e funcionário. A função `validar_cpf` foi mantida no arquivo, sem uso, caso a validação seja reativada. 
+- **Prompt:** "Me ajude a fazer a parte do controller do aluguel e pagamento."
+- **IA Utilizada:** Gemini.
+- **O que a IA fez:** Orientou a adaptação dos controllers `controller_aluguel.py` e `controller_pagamento.py` do PostgreSQL para o MongoDB, utilizando a classe `MongoQueries` e as operações do PyMongo. Orientou também a conversão de valores monetários para `Decimal128` e datas para `datetime` em UTC antes da gravação, retornando aos tipos nativos do Python na leitura para manter a compatibilidade com os models `Aluguel` e `Pagamento`. Também tratou da geração sequencial de IDs por meio do maior identificador existente e da verificação dos relacionamentos entre as coleções. Antes de inserir um aluguel, o controlador verifica a existência dos registros vinculados em `cliente`, `locadora`, `veiculo` e `funcionario`; antes de inserir um pagamento, verifica a existência do aluguel correspondente. Na exclusão de aluguel, bloqueia a operação caso existam pagamentos vinculados.
 
-## 7. Listagem de categorias ao cadastrar veículo
-- **Prompt:** "Queria que, depois que eu selecionasse para inserir um registro de veículo, antes de pedir o ID da categoria listasse as categorias (como se fosse o relatório)."
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Propôs reaproveitar o relatório de categorias já existente. Para isso, adicionou o parâmetro `pausar` (padrão `True`) ao método `_exibir` e ao `get_relatorio_categorias` do `relatorios.py`, de modo que o relatório possa ser exibido sem pedir Enter no final e sem afetar os demais usos. No `inserir_veiculo` do `controller_veiculo.py`, separou a leitura de ano e valor da diária da leitura do ID da categoria e chamou `Relatorio().get_relatorio_categorias(pausar=False)` entre as duas, para que a lista apareça antes do ID ser solicitado. Revisou a versão enviada por mim e apontou uma linha duplicada que pedia o ID da categoria duas vezes. 
+## 4. Orientação para migração dos controllers e integração do sistema
 
-## 8. Valor exibido para devolução real nula no relatório de aluguéis
-- **Prompt:** "Está ficando None quando não coloca a data da devolução real. O que poderia estar no lugar em vez de None?"
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Explicou que o `None` vem de um valor `NULL` no banco exibido pelo pandas e propôs tratá-lo no `relatorio_aluguel.sql`. Substituiu a coluna `data_devolucao_real` por `COALESCE(TO_CHAR(a.data_devolucao_real, 'YYYY-MM-DD'), 'Não devolvido')`, que formata a data quando ela existe e mostra "Não devolvido" quando é nula. O `TO_CHAR` é necessário porque o `COALESCE` exige valores do mesmo tipo. 
+- **Prompt:** "Estou responsável por adaptar os controllers `controller_cliente.py`, `controller_locadora.py`, `controller_categoria.py` e `principal.py` para MongoDB. Me ajude e oriente nessas alterações."
+- **IA Utilizada:** ChatGPT (GPT-6).
+- **O que a IA fez:** Analisou a estrutura dos controllers existentes e orientou a migração das operações CRUD do PostgreSQL para o MongoDB, preservando os models, os nomes dos métodos e as regras de negócio do projeto. Apresentou a substituição das consultas SQL por operações do PyMongo, como `find_one()`, `insert_one()`, `update_one()` e `delete_one()`. Também orientou a manutenção das verificações de existência dos registros, das restrições de CPF e CNPJ duplicados e da integridade dos relacionamentos entre as coleções.
 
-## 9. Listagem de categorias ao atualizar veículo
-- **Prompt:** "Em atualizar registros de veículos, antes de perguntar o novo ID da categoria tem que aparecer a lista de categorias, igual no relatório."
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Aplicou no `atualizar_veiculo` do `controller_veiculo.py` o mesmo padrão usado no cadastro: separou a leitura do ano e do valor da diária da leitura do ID da categoria e chamou `Relatorio().get_relatorio_categorias(pausar=False)` entre as duas, para exibir as categorias antes de pedir o novo ID.
+## 5. Bibliotecas Python para MongoDB
 
-## 10. Mensagem ao excluir aluguel com pagamento vinculado
-- **Prompt:** Erro de chave estrangeira `fk_pagamento_aluguel` ao excluir um aluguel que possui pagamento, com a pergunta se deixava a mensagem do banco ou trocava por "Não é possível excluir este aluguel, pois existem pagamentos vinculados a ele."
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Explicou que o erro era a restrição de chave estrangeira do banco funcionando corretamente e propôs tratar o caso no `excluir_aluguel` do `controller_aluguel.py`: antes do `DELETE`, o método consulta a tabela `pagamento` e, se houver registro vinculado, lança um `ValueError` com a mensagem amigável em vez de expor o erro técnico do PostgreSQL.
+- **Prompt:** "Quais são as bibliotecas de Python para MongoDB que vou precisar e como funcionam?"
+- **IA Utilizada:** Gemini.
+- **O que a IA fez:** Explicou as principais bibliotecas necessárias para trabalhar com MongoDB em Python, destacando o `pymongo` como driver oficial, o `bson` para trabalhar com tipos de dados do MongoDB e o `python-dotenv` como opção para carregar variáveis de ambiente. Também apresentou exemplos de conexão com o banco, seleção de coleções, contagem de documentos utilizando `count_documents()` e criação de relatórios com `aggregate()`, `$group`, `$sum` e `$lookup`. Orientou ainda a conferir os tipos dos campos utilizados nos relacionamentos antes de desenvolver as consultas.
 
-## 11. Mensagens ao excluir registros com vínculos (cliente, funcionário, locadora, veículo e categoria)
-- **Prompt:** Erro de chave estrangeira `fk_aluguel_cliente` ao tentar excluir um cliente que possui aluguel, com a pergunta "o que faço?". Em seguida, a observação de que locadoras, veículos e categorias mostravam esse mesmo tipo de mensagem técnica ao serem excluídos (por exemplo, `fk_aluguel_locadora`).
-- **IA Utilizada:** Claude
-- **O que a IA fez:** Explicou que o erro era a restrição de chave estrangeira funcionando corretamente e que o cliente só pode ser excluído depois de remover os pagamentos e aluguéis vinculados. Propôs trocar o bloco `except` dos métodos `excluir_*` dos controllers de cliente, funcionário, locadora, veículo e categoria para detectar o nome da constraint (`fk_aluguel_cliente`, `fk_aluguel_funcionario`, `fk_aluguel_locadora`, `fk_aluguel_veiculo` e `fk_veiculo_categoria`) e exibir uma mensagem amigável, como "Não é possível excluir este cliente, pois existem aluguéis vinculados a ele.", em vez do texto técnico do PostgreSQL, mantendo o erro completo para qualquer outra falha.
+## 6. Revisão e testes dos controllers migrados para MongoDB
+
+- **Prompt:**
+  - "Me ajuda a revisar o controller de cliente?"
+  - "Vamos testar o controller de cliente."
+  - "Me ajuda a revisar e testar os controllers de locadora, categoria, veículo e funcionário?"
+  - "Vamos testar as operações de inserção, consulta, atualização e exclusão dos registros."
+
+- **IA Utilizada:** ChatGPT (GPT-6).
+
+- **O que a IA fez:** Analisou os controllers `controller_cliente.py`, `controller_locadora.py`, `controller_categoria.py`, `controller_veiculo.py` e `controller_funcionario.py`, verificando a adaptação das operações CRUD do PostgreSQL para o MongoDB. Orientou a revisão das consultas e operações do PyMongo, da geração sequencial de IDs, da validação de dados, da verificação de registros duplicados e da integridade referencial entre as coleções. Também auxiliou na identificação de possíveis problemas nas regras de exclusão, especialmente quando existem registros relacionados.
+
+  Orientou e acompanhou testes práticos de consulta, listagem, inserção, atualização e exclusão. Foram utilizados registros temporários para verificar as operações sem comprometer os dados migrados. Também foram realizados testes de bloqueio de exclusão para registros vinculados a outros documentos, como veículos e funcionários associados a aluguéis. Os testes confirmaram o funcionamento das operações verificadas nos cinco controllers.
+
+## 7. Integração do menu principal com MongoDB e testes
+
+- **Prompt:**
+  - "Me ajuda a testar o controller de aluguel?"
+  - "Por que apareceu 'Nenhum registro cadastrado' na listagem de clientes?"
+  - "Por que em locadoras os IDs ficaram 2, 1, 3?"
+  - "O que preciso alterar para corrigir isso?"
+
+- **IA Utilizada:** ChatGPT (GPT-6).
+
+- **O que a IA fez:** Analisou o arquivo `principal.py` e orientou os testes de integração entre o menu principal e os controllers adaptados para MongoDB. Identificou uma divergência no arquivo `config.py`, que utilizava uma conexão local, um nome de banco diferente e nomes de coleções no plural, enquanto os controllers utilizavam o MongoDB Atlas, o banco `LocacaoVeiculos` e nomes de coleções no singular. Orientou a correção dessas configurações para que o menu principal e os controllers acessassem os mesmos dados. Também identificou que a listagem dos registros não possuía ordenação definida e orientou a utilização de `.sort()` pelo campo de identificação, garantindo a exibição dos registros em ordem crescente de ID.
+
+  Após as correções, orientou a realização de testes práticos. A listagem de clientes foi executada com sucesso, exibindo os 9 registros migrados. Também foi realizado o teste de inserção de aluguel pelo menu principal, que cadastrou corretamente o aluguel de ID 11, utilizando registros já existentes nas coleções de clientes, locadoras, veículos e funcionários. O teste confirmou a integração entre o menu, os controllers e o MongoDB Atlas.
+
+## 8. Correção da duplicação na listagem de registros durante atualização e exclusão
+
+- **Prompt:**
+  - "Por que aparece duplicado? Primeiro aparece REGISTROS CADASTRADOS e depois CATEGORIAS CADASTRADAS. Era para aparecer somente REGISTROS CADASTRADOS."
+  - "Me ajude a identificar a causa da duplicação e corrigir sem prejudicar as operações de atualização e exclusão."
+
+- **IA Utilizada:** ChatGPT (GPT-6).
+
+- **O que a IA fez:** Analisou o fluxo de execução do arquivo `principal.py` e dos controllers para identificar a causa da duplicação na exibição dos registros. Identificou que a função `_executar_com_repeticao()` já chamava os relatórios para exibir os registros cadastrados antes de executar as operações de atualização e exclusão. Entretanto, os métodos dessas operações nos controllers também chamavam funções internas de listagem, fazendo com que os mesmos registros fossem exibidos novamente.
+
+  Orientou a substituição das chamadas de listagem por verificações utilizando `count_documents({})`, mantendo a validação de existência de registros sem imprimir uma segunda listagem. As alterações foram realizadas nos arquivos `controller_cliente.py`, `controller_categoria.py`, `controller_locadora.py`, `controller_funcionario.py` e `controller_veiculo.py`, preservando as funções de listagem existentes.
+
+  Após as alterações, foi realizado um teste no menu de exclusão de categorias, confirmando que os registros passaram a ser exibidos apenas uma vez, com o título "REGISTROS CADASTRADOS", antes da solicitação do ID.
+
+## 9. Ajuste na exibição dos relatórios de aluguéis e pagamentos
+
+- **Prompt:**
+  - "Ajuste a ordem de exibição dos campos no relatório de aluguéis, organizando as informações conforme a sequência solicitada. Formate as datas dos relatórios de aluguéis e pagamentos para exibir somente ano, mês e dia, sem apresentar o horário. Preserve os dados armazenados e não altere os demais relatórios."
+- **IA Utilizada:** ChatGPT (GPT-6).
+- **O que a IA fez:** Orientou a reorganização dos campos do relatório de aluguéis e a formatação das datas dos relatórios de aluguéis e pagamentos no formato `AAAA-MM-DD`, mantendo os dados do MongoDB inalterados.
