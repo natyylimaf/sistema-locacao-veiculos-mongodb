@@ -10,7 +10,7 @@ Registro dos prompts feitos para a IA durante o desenvolvimento do trabalho.
   - "Como jogar esse código para py?"
   - "Qual melhor Mongo para se usar, Compass ou Atlas?"
   - "Como conectar os bancos?"
-- **IA Utilizada:** Não informada.
+- **IA Utilizada:** ChatGPT (GPT-6).
 - **O que a IA fez:** Explicou o conceito de coleções no MongoDB,
     apresentando sua relação com as tabelas dos bancos de dados
     relacionais e a forma como os documentos são armazenados no formato
